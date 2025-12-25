@@ -1,0 +1,183 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use App\Models\Rol;
+use App\Models\Usuario;
+use App\Models\Carrera;
+use App\Models\Materia;
+use App\Models\Periodo;
+use App\Models\Profesor;
+use App\Models\Alumno;
+use App\Models\Horario;
+use Illuminate\Support\Facades\Hash;
+
+class InicialSeeder extends Seeder
+{
+    public function run(): void
+    {
+        // Crear roles (idempotente)
+        $roles = collect([
+            ['nombre' => 'Administrador', 'descripcion' => 'Administrador del sistema'],
+            ['nombre' => 'Profesor', 'descripcion' => 'Profesor de la institución'],
+            ['nombre' => 'Alumno', 'descripcion' => 'Estudiante de la institución'],
+        ])->mapWithKeys(function ($r) {
+            $model = Rol::firstOrCreate(['nombre' => $r['nombre']], ['descripcion' => $r['descripcion']]);
+            return [$r['nombre'] => $model];
+        });
+
+        // Crear carreras (idempotente)
+        $carreras = collect([
+            ['nombre' => 'Ingeniería en Sistemas Computacionales', 'descripcion' => 'Carrera enfocada en desarrollo de software'],
+            ['nombre' => 'Ingeniería Industrial', 'descripcion' => 'Carrera enfocada en procesos industriales'],
+            ['nombre' => 'Arquitectura', 'descripcion' => 'Carrera de diseño arquitectónico'],
+        ])->mapWithKeys(function ($c) {
+            $model = Carrera::firstOrCreate(['nombre' => $c['nombre']], ['descripcion' => $c['descripcion']]);
+            return [$c['nombre'] => $model];
+        });
+
+        // Crear materias para Sistemas (idempotente)
+        $isc = $carreras['Ingeniería en Sistemas Computacionales'];
+        foreach ([
+            ['nombre' => 'Programación Web', 'codigo' => 'ISC-101', 'creditos' => 5],
+            ['nombre' => 'Base de Datos', 'codigo' => 'ISC-102', 'creditos' => 5],
+            ['nombre' => 'Desarrollo Móvil', 'codigo' => 'ISC-103', 'creditos' => 4],
+            ['nombre' => 'Redes de Computadoras', 'codigo' => 'ISC-104', 'creditos' => 4],
+        ] as $m) {
+            Materia::firstOrCreate(
+                ['codigo' => $m['codigo']],
+                ['nombre' => $m['nombre'], 'creditos' => $m['creditos'], 'carrera_id' => $isc->id]
+            );
+        }
+
+        // Crear periodo activo (idempotente)
+        $periodo = Periodo::firstOrCreate(
+            ['nombre' => 'Enero-Junio 2025'],
+            ['fecha_inicio' => '2025-01-13', 'fecha_fin' => '2025-06-20', 'activo' => true]
+        );
+
+        // Crear usuarios profesores
+        $profesorUser1 = Usuario::firstOrCreate([
+            'nombre' => 'Dr. Juan Pérez',
+            'email' => 'juan.perez@escuela.edu',
+        ], [
+            'password' => Hash::make('password123'),
+            'estado' => true,
+        ]);
+        $profesorUser1->roles()->syncWithoutDetaching([$roles['Profesor']->id]);
+
+        $profesorUser2 = Usuario::firstOrCreate([
+            'nombre' => 'Mtra. María García',
+            'email' => 'maria.garcia@escuela.edu',
+        ], [
+            'password' => Hash::make('password123'),
+            'estado' => true,
+        ]);
+        $profesorUser2->roles()->syncWithoutDetaching([$roles['Profesor']->id]);
+
+        // Crear perfiles de profesor
+        $profesor1 = Profesor::firstOrCreate(
+            ['usuario_id' => $profesorUser1->id],
+            ['titulo' => 'Doctor', 'especialidad' => 'Desarrollo Web']
+        );
+
+        $profesor2 = Profesor::firstOrCreate(
+            ['usuario_id' => $profesorUser2->id],
+            ['titulo' => 'Maestra', 'especialidad' => 'Base de Datos']
+        );
+
+        // Crear usuarios alumnos
+        $alumnoUser1 = Usuario::firstOrCreate([
+            'nombre' => 'Carlos Rodríguez',
+            'email' => 'carlos.rodriguez@alumno.edu',
+        ], [
+            'password' => Hash::make('password123'),
+            'estado' => true,
+        ]);
+        $alumnoUser1->roles()->syncWithoutDetaching([$roles['Alumno']->id]);
+
+        $alumnoUser2 = Usuario::firstOrCreate([
+            'nombre' => 'Ana López',
+            'email' => 'ana.lopez@alumno.edu',
+        ], [
+            'password' => Hash::make('password123'),
+            'estado' => true,
+        ]);
+        $alumnoUser2->roles()->syncWithoutDetaching([$roles['Alumno']->id]);
+
+        // Crear perfiles de alumno
+        Alumno::firstOrCreate(
+            ['usuario_id' => $alumnoUser1->id],
+            ['carrera_id' => $isc->id, 'semestre' => 4]
+        );
+
+        Alumno::firstOrCreate(
+            ['usuario_id' => $alumnoUser2->id],
+            ['carrera_id' => $isc->id, 'semestre' => 4]
+        );
+
+        // Crear horarios
+        $horarios = [
+            [
+                'materia_id' => Materia::where('codigo', 'ISC-101')->value('id'), // Programación Web
+                'profesor_id' => $profesor1->id,
+                'periodo_id' => $periodo->id,
+                'dia' => 'Lunes',
+                'hora_inicio' => '08:00:00',
+                'hora_fin' => '10:00:00',
+            ],
+            [
+                'materia_id' => Materia::where('codigo', 'ISC-101')->value('id'),
+                'profesor_id' => $profesor1->id,
+                'periodo_id' => $periodo->id,
+                'dia' => 'Miércoles',
+                'hora_inicio' => '08:00:00',
+                'hora_fin' => '10:00:00',
+            ],
+            [
+                'materia_id' => Materia::where('codigo', 'ISC-102')->value('id'), // Base de Datos
+                'profesor_id' => $profesor2->id,
+                'periodo_id' => $periodo->id,
+                'dia' => 'Martes',
+                'hora_inicio' => '10:00:00',
+                'hora_fin' => '12:00:00',
+            ],
+            [
+                'materia_id' => Materia::where('codigo', 'ISC-102')->value('id'),
+                'profesor_id' => $profesor2->id,
+                'periodo_id' => $periodo->id,
+                'dia' => 'Jueves',
+                'hora_inicio' => '10:00:00',
+                'hora_fin' => '12:00:00',
+            ],
+            [
+                'materia_id' => Materia::where('codigo', 'ISC-103')->value('id'), // Desarrollo Móvil
+                'profesor_id' => $profesor1->id,
+                'periodo_id' => $periodo->id,
+                'dia' => 'Viernes',
+                'hora_inicio' => '14:00:00',
+                'hora_fin' => '16:00:00',
+            ],
+        ];
+
+        foreach ($horarios as $h) {
+            Horario::firstOrCreate(
+                [
+                    'materia_id' => $h['materia_id'],
+                    'profesor_id' => $h['profesor_id'],
+                    'periodo_id' => $h['periodo_id'],
+                    'dia' => $h['dia'],
+                    'hora_inicio' => $h['hora_inicio'],
+                    'hora_fin' => $h['hora_fin'],
+                ],
+                []
+            );
+        }
+
+        echo "✅ Datos iniciales creados correctamente\n";
+        echo "📧 Email profesor: juan.perez@escuela.edu\n";
+        echo "📧 Email alumno: carlos.rodriguez@alumno.edu\n";
+        echo "🔑 Password todos: password123\n";
+    }
+}
