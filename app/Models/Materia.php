@@ -14,13 +14,13 @@ class Materia extends Model
 
     protected $fillable = [
         'nombre',
-        'codigo',
-        'creditos',
+        'nivel',
+        'paralelo',
         'carrera_id',
     ];
 
     protected $casts = [
-        'creditos' => 'integer',
+        'nivel' => 'integer',
     ];
 
     // Relaciones

@@ -16,7 +16,15 @@ class MateriaController extends Controller
             $query->where('carrera_id', $request->carrera_id);
         }
 
-        $materias = $query->get();
+        if ($request->has('nivel')) {
+            $query->where('nivel', $request->nivel);
+        }
+
+        if ($request->has('paralelo')) {
+            $query->where('paralelo', $request->paralelo);
+        }
+
+        $materias = $query->orderBy('nivel')->orderBy('paralelo')->orderBy('nombre')->get();
 
         return response()->json([
             'success' => true,

@@ -29,8 +29,8 @@ class MateriaAdminController extends Controller
     {
         $request->validate([
             'nombre' => 'required|string|max:150',
-            'codigo' => 'required|string|max:20|unique:materias',
-            'creditos' => 'required|integer|min:1|max:10',
+            'nivel' => 'required|integer|min:1|max:10',
+            'paralelo' => 'required|string|max:5|in:A,B,C,D,E',
             'carrera_id' => 'required|exists:carreras,id',
         ]);
 
@@ -50,8 +50,8 @@ class MateriaAdminController extends Controller
 
         $request->validate([
             'nombre' => 'string|max:150',
-            'codigo' => 'string|max:20|unique:materias,codigo,' . $id,
-            'creditos' => 'integer|min:1|max:10',
+            'nivel' => 'integer|min:1|max:10',
+            'paralelo' => 'string|max:5|in:A,B,C,D,E',
             'carrera_id' => 'exists:carreras,id',
         ]);
 

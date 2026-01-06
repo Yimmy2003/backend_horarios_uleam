@@ -17,8 +17,8 @@ class MateriaResource extends JsonResource
         return [
             'id' => $this->id,
             'nombre' => $this->nombre,
-            'codigo' => $this->codigo,
-            'creditos' => $this->creditos,
+            'nivel' => $this->nivel,
+            'paralelo' => $this->paralelo,
             'carrera' => new CarreraResource($this->whenLoaded('carrera')),
         ];
     }

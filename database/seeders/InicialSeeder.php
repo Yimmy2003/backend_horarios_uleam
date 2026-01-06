@@ -40,14 +40,15 @@ class InicialSeeder extends Seeder
         // Crear materias para Sistemas (idempotente)
         $isc = $carreras['Ingeniería en Sistemas Computacionales'];
         foreach ([
-            ['nombre' => 'Programación Web', 'codigo' => 'ISC-101', 'creditos' => 5],
-            ['nombre' => 'Base de Datos', 'codigo' => 'ISC-102', 'creditos' => 5],
-            ['nombre' => 'Desarrollo Móvil', 'codigo' => 'ISC-103', 'creditos' => 4],
-            ['nombre' => 'Redes de Computadoras', 'codigo' => 'ISC-104', 'creditos' => 4],
+            ['nombre' => 'Programación Web', 'nivel' => 3, 'paralelo' => 'A'],
+            ['nombre' => 'Programación Web', 'nivel' => 3, 'paralelo' => 'B'],
+            ['nombre' => 'Base de Datos', 'nivel' => 4, 'paralelo' => 'A'],
+            ['nombre' => 'Base de Datos', 'nivel' => 4, 'paralelo' => 'B'],
+            ['nombre' => 'Desarrollo Móvil', 'nivel' => 5, 'paralelo' => 'A'],
+            ['nombre' => 'Redes de Computadoras', 'nivel' => 4, 'paralelo' => 'A'],
         ] as $m) {
             Materia::firstOrCreate(
-                ['codigo' => $m['codigo']],
-                ['nombre' => $m['nombre'], 'creditos' => $m['creditos'], 'carrera_id' => $isc->id]
+                ['nombre' => $m['nombre'], 'nivel' => $m['nivel'], 'paralelo' => $m['paralelo'], 'carrera_id' => $isc->id]
             );
         }
 
